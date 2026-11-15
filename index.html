@@ -212,7 +212,7 @@ footer p{margin:0 0 10px}
 <ul>
 <li>Oksanen, E. and Brookes, S. (2024) The Routes and Roads of the Gough Map: GIS Database. Archaeology Data Service. https://doi.org/10.5284/1124312. CC BY 4.0.</li>
 <li>The Gough Map, about 1360, Bodleian Library, MS. Gough Gen. Top. 16. Photograph: Wikimedia Commons, "Gough Kaart (hoge resolutie).jpg", a faithful reproduction of a two-dimensional public domain work.</li>
-<li>Natural Earth (public domain). Optional modern map and labels: © OpenStreetMap contributors, © CARTO. Optional relief: Esri.</li>
+<li>Natural Earth (public domain). Optional modern map: © OpenStreetMap contributors. Optional relief: Esri.</li>
 <li>Lettering on the ink map: the Inked World's glyphs, made from IM Fell and MedievalSharp (SIL Open Font Licence 1.1).</li>
 </ul></details>
 
@@ -327,8 +327,7 @@ function startMaps() {
       attributionControl: { compact: true, customAttribution: "Roads: Oksanen and Brookes (ADS, CC BY 4.0) · Natural Earth" },
       style: { version: 8, glyphs, sources: {
         land: { type: "geojson", data: LAND }, rip: { type: "geojson", data: "data/ripples.json" },
-        modern: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png", "https://b.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors © CARTO" },
-        mlab: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors © CARTO" },
+        modern: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: "© OpenStreetMap contributors" },
         relief: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 13, attribution: "Relief: Esri" },
         roads: { type: "geojson", data: "data/roads.geojson" }, morph: { type: "geojson", data: mMorph() }, rl: { type: "geojson", data: mLines() }, st: { type: "geojson", data: mSt() },
         arr: { type: "geojson", data: mArrows() }, sel: { type: "geojson", data: FC([]) } },
@@ -336,7 +335,7 @@ function startMaps() {
           { id: "rip", type: "line", source: "rip", paint: { "line-color": "#5D88B4", "line-width": ["match", ["get", "d"], 3, 1.1, 7, .8, .55], "line-opacity": ["match", ["get", "d"], 3, .75, 7, .55, .4] } },
           { id: "land", type: "fill", source: "land", paint: { "fill-color": PAPER } },
           { id: "coastline", type: "line", source: "land", paint: { "line-color": INK, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1, 9, 2.2] } },
-          { id: "modern", type: "raster", source: "modern", layout: { visibility: "none" }, paint: { "raster-opacity": LY.modernK / 100 } },
+          { id: "modern", type: "raster", source: "modern", layout: { visibility: "none" }, paint: { "raster-opacity": LY.modernK / 100, "raster-saturation": -1, "raster-contrast": -0.2, "raster-brightness-min": 0.06 } },
           { id: "relief", type: "raster", source: "relief", layout: { visibility: "none" }, paint: { "raster-opacity": LY.reliefK / 100 } },
           { id: "morphf", type: "fill", source: "morph", layout: { visibility: "none" }, paint: { "fill-color": "#EBD7A6", "fill-opacity": .8 } },
           { id: "morphl", type: "line", source: "morph", layout: { visibility: "none" }, paint: { "line-color": RED, "line-width": 1.6, "line-dasharray": [3, 1.5] } },
@@ -346,7 +345,6 @@ function startMaps() {
             paint: { "text-color": RED, "text-halo-color": "rgba(243,229,191,.9)", "text-halo-width": 1.4 } },
           { id: "arr", type: "line", source: "arr", layout: { visibility: "none", "line-cap": "round" }, paint: { "line-color": "#1F4E7A", "line-width": 1.4, "line-opacity": .8 } },
           { id: "arrh", type: "circle", source: "arr", layout: { visibility: "none" }, filter: ["==", "$type", "LineString"], paint: { "circle-radius": 0 } },
-          { id: "mlab", type: "raster", source: "mlab", layout: { visibility: "none" }, paint: { "raster-opacity": .8 } },
           { id: "st", type: "symbol", source: "st", layout: { "icon-image": ["case", ["==", ["get", "cp"], 1], "tower", ["==", ["get", "loc"], 1], "town", "town-pale"], "icon-size": ["interpolate", ["linear"], ["zoom"], 4, .6, 8, 1.1], "icon-allow-overlap": true, "icon-anchor": "bottom",
             "text-field": ["get", "n"], "text-font": ["Ink Roman"], "text-size": ["interpolate", ["linear"], ["zoom"], 4, 0, 5.4, 11, 9, 16], "text-offset": [0, .3], "text-anchor": "top", "text-optional": true },
             paint: { "text-color": INK, "text-halo-color": "rgba(243,229,191,.92)", "text-halo-width": 1.5 } },
@@ -372,7 +370,6 @@ function applyLayers() {
     mm.setLayoutProperty("roads", "visibility", vis(LY.roads && T === 0)); mm.setLayoutProperty("arr", "visibility", vis(LY.arrows && T === 0));
     mm.setLayoutProperty("modern", "visibility", vis(LY.modern)); mm.setPaintProperty("modern", "raster-opacity", LY.modernK / 100);
     mm.setLayoutProperty("relief", "visibility", vis(LY.relief)); mm.setPaintProperty("relief", "raster-opacity", LY.reliefK / 100);
-    mm.setLayoutProperty("mlab", "visibility", vis(LY.mlabels));
     mm.setLayoutProperty("st", "text-field", LY.names ? ["get", "n"] : "");
     mm.setLayoutProperty("morphf", "visibility", vis(T > 0)); mm.setLayoutProperty("morphl", "visibility", vis(T > 0));
     mm.setPaintProperty("land", "fill-opacity", 1 - .55 * T); mm.setPaintProperty("coastline", "line-opacity", 1 - .7 * T);
@@ -401,7 +398,6 @@ function layersControl() {
     <div class="row"><label><input type="checkbox" data-l="names">Town names</label></div>
     <div class="hd">Where am I?</div>
     <div class="row"><label><input type="checkbox" data-l="modern">Modern map</label><div class="sub"><span>opacity</span><input type="range" min="15" max="100" data-l="modernK" aria-label="Modern map opacity"></div></div>
-    <div class="row"><label><input type="checkbox" data-l="mlabels">Modern place names</label></div>
     <div class="row"><label><input type="checkbox" data-l="relief">Hill shading</label><div class="sub"><span>opacity</span><input type="range" min="10" max="80" data-l="reliefK" aria-label="Hill shading opacity"></div></div>`);
 }
 function legend() {
